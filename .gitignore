@@ -212,3 +212,17 @@ hands_for_validator/poker_hands_from_rar.json
 
 # Local Weights & Biases runs/artifacts
 wandb/
+
+# Miner model files that may be published.
+!model/
+!model/**
+!models/
+!models/**
+!runs/
+!runs/**
+!scripts/miner/run/
+!scripts/miner/run/**
+
+# Private local caches and generated training data.
+data/benchmark_cache.joblib
+artifacts/*.tmp

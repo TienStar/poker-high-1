@@ -11,6 +11,12 @@
 
 ---
 
+## 🧠 This Miner's Model — Raw-Action Set-Transformer
+
+A hierarchical action->hand->chunk Set-Transformer applied directly to raw action-token sequences.
+
+Trained on the public Poker44 benchmark API; scores are optimized for the subnet's rank-first reward (`0.75·AP + 0.25·recall@FPR≤0.05`). See [`docs/pipeline.md`](docs/pipeline.md) for architecture, training, and validation metrics.
+
 ## Official Links
 
 - X: https://x.com/poker44subnet

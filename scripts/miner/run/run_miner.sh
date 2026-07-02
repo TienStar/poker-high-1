@@ -24,6 +24,7 @@ fi
 pm2 delete $PM2_NAME 2>/dev/null || true
 
 export PYTHONPATH="$(pwd)"
+export PYTHONUNBUFFERED=1  # stream logs in real time under pm2
 
 MINER_ARGS=(
   --netuid "$NETUID"
@@ -41,8 +42,11 @@ else
   MINER_ARGS+=(--blacklist.force_validator_permit)
 fi
 
-pm2 start $MINER_SCRIPT \
-  --name $PM2_NAME -- \
+PYTHON_BIN="$(command -v python3 || command -v python)"
+
+pm2 start "$MINER_SCRIPT" \
+  --name "$PM2_NAME" \
+  --interpreter "$PYTHON_BIN" -- \
   "${MINER_ARGS[@]}"
 
 pm2 save

@@ -28,6 +28,13 @@ def add_args(cls, parser: argparse.ArgumentParser) -> None:
         help="Torch device to execute forwards on (cpu, cuda:0, ...).",
     )
     parser.add_argument(
+        "--neuron.name",
+        type=str,
+        default="miner",
+        help="Name of this neuron, used to build its on-disk state path.",
+    )
+
+    parser.add_argument(
         "--neuron.epoch_length",
         type=int,
         default=50,
@@ -188,6 +195,26 @@ def check_config(cls, config: "bt.Config"):
 
 
 def config(cls) -> bt.Config:
+    """Build the neuron config.
+
+    bittensor 10.x's ``bt.Config(parser=...)`` ignores custom argument groups and
+    even the parsed CLI values (it returns library DEFAULTS), so we parse the
+    argparse namespace directly (which honors the command line) and nest the
+    dotted dests (wallet.name, subtensor.network, neuron.name, blacklist.*, ...)
+    into a bt.Config ourselves.
+    """
     parser = argparse.ArgumentParser()
     cls.add_args(parser)
-    return bt.Config(parser=parser)
+    known, _ = parser.parse_known_args()
+    conf = bt.Config()
+    for dotted, value in vars(known).items():
+        parts = dotted.split(".")
+        node = conf
+        for part in parts[:-1]:
+            child = getattr(node, part, None)
+            if not isinstance(child, bt.Config):
+                child = bt.Config()
+                setattr(node, part, child)
+            node = child
+        setattr(node, parts[-1], value)
+    return conf
